@@ -20,12 +20,12 @@ abstract class EnvConfig {
     switch (env) {
       case Env.dev:
         envName = 'Development';
-        baseUrl = 'https://hbss.brpconstruction.online/api/v1/';
-        hostUrl = 'https://hbss.brpconstruction.online/';
+        baseUrl = 'https://medical.expensivehubbd.store/api/v1/';
+        hostUrl = 'https://medical.expensivehubbd.store/';
       case Env.prod:
         envName = 'Production';
-        baseUrl = 'https://hbss.brpconstruction.online/api/v1/';
-        hostUrl = 'https://hbss.brpconstruction.online/';
+        baseUrl = 'https://medical.expensivehubbd.store/api/v1/';
+        hostUrl = 'https://medical.expensivehubbd.store/';
     }
   }
 
