@@ -9,6 +9,7 @@ import 'package:maori_health/core/utils/utils.dart';
 
 import 'package:maori_health/presentation/auth/bloc/bloc.dart';
 import 'package:maori_health/presentation/client/bloc/client_bloc.dart';
+import 'package:maori_health/presentation/dashboard/bloc/bloc.dart';
 import 'package:maori_health/presentation/employee/bloc/bloc.dart';
 import 'package:maori_health/presentation/lookup_enums/bloc/bloc.dart';
 import 'package:maori_health/presentation/notification/bloc/bloc.dart';
@@ -33,11 +34,20 @@ class _BottomNavBarState extends State<BottomNavBar> {
   /// Context of the sync overlay route; [Navigator.maybePop] does not dismiss [PopScope] with [canPop: false].
   BuildContext? _offlineSyncDialogContext;
 
-  static const _pages = <Widget>[DashboardPage(), SchedulePage(), NotificationPage(), SettingsPage()];
+  static const int _scheduleTabIndex = 1;
+
+  late final List<Widget> _pages = <Widget>[
+    DashboardPage(onActiveJobTap: () => _onTabTapped(_scheduleTabIndex)),
+    const SchedulePage(),
+    const NotificationPage(),
+    const SettingsPage(),
+  ];
 
   @override
   void initState() {
     super.initState();
+    // Always load the dashboard for the signed-in account (blocs are app-scoped and outlive sign-out).
+    context.read<DashboardBloc>().add(const DashboardLoadEvent());
     // Load app-settings, lookup enums, clients and employees
     context.read<LookupEnumsBloc>().add(const LoadLookupEnumsEvent());
     context.read<ClientBloc>().add(const LoadClientsEvent());
@@ -57,6 +67,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
     return BlocConsumer<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is UnAuthenticatedState) {
+          context.read<DashboardBloc>().add(const DashboardResetEvent());
           context.goNamed(RouteNames.login);
         }
       },

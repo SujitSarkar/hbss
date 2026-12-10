@@ -257,4 +257,16 @@ class LocalStorageDataSourceImpl implements LocalStorageDataSource {
       lastPage: snapshot.lastPage,
     );
   }
+
+  @override
+  Future<void> clearAll() async {
+    final store = _stores.localStorageStore;
+    store.runInTransaction(TxMode.write, () {
+      store.box<LocalStorageScheduleEntity>().removeAll();
+      store.box<DashboardStatsEntity>().removeAll();
+      store.box<DashboardSectionLinkEntity>().removeAll();
+      store.box<DashboardPointerEntity>().removeAll();
+      store.box<ScheduleListSnapshotEntity>().removeAll();
+    });
+  }
 }

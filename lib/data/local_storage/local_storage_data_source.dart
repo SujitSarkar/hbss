@@ -19,4 +19,7 @@ abstract class LocalStorageDataSource {
   });
 
   Future<PaginatedScheduleResponse?> readScheduleList(String localStorageKey);
+
+  /// Wipes every cached row in `cache_db` (dashboard, schedules, list snapshots). Used on sign-out.
+  Future<void> clearAll();
 }

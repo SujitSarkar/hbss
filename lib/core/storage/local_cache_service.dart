@@ -81,6 +81,14 @@ class LocalCacheService {
     return _preference.setString(StorageKeys.cachedAppSettings, jsonEncode(settings.toJson()));
   }
 
+  /// Removes the signed-in user's data and user-scoped lookups (clients, employees).
+  /// Device-level values (theme, app settings, lookup enums) are kept.
+  Future<void> clearUserScopedData() async {
+    await _preference.remove(StorageKeys.userData);
+    await _preference.remove(StorageKeys.cachedClientsList);
+    await _preference.remove(StorageKeys.cachedEmployeesList);
+  }
+
   Future<bool> remove(String key) async => await _preference.remove(key);
   Future<bool> clear() async => await _preference.clear();
 }

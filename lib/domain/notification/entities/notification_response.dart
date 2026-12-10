@@ -17,6 +17,15 @@ class NotificationResponse extends Equatable {
 
   String get message => data.message ?? '';
 
+  /// Returns a copy marked as read at [readAt] (no-op when already read).
+  NotificationResponse markedAsRead(String readAt) {
+    if (isRead) return this;
+    return NotificationResponse(
+      notification: notification.copyWith(readAt: readAt),
+      data: data,
+    );
+  }
+
   @override
   List<Object?> get props => [notification, data];
 }

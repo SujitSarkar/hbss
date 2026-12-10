@@ -11,7 +11,6 @@ import 'package:maori_health/core/utils/extensions.dart';
 
 import 'package:maori_health/domain/dashboard/entities/dashboard_response.dart';
 import 'package:maori_health/domain/schedule/entities/schedule.dart';
-import 'package:maori_health/domain/dashboard/entities/stats.dart';
 import 'package:maori_health/presentation/app_settings/bloc/app_settings_bloc.dart';
 
 import 'package:maori_health/presentation/auth/bloc/bloc.dart';
@@ -26,16 +25,39 @@ import 'package:maori_health/presentation/shared/widgets/error_view_widget.dart'
 import 'package:maori_health/presentation/shared/widgets/swipe_refresh_wrapper.dart';
 
 class DashboardPage extends StatelessWidget {
-  const DashboardPage({super.key});
+  /// Called when the "Active Job" card is tapped (switches to the Schedule tab).
+  final VoidCallback? onActiveJobTap;
+
+  const DashboardPage({super.key, this.onActiveJobTap});
 
   @override
   Widget build(BuildContext context) {
-    return const _DashboardView();
+    return _DashboardView(onActiveJobTap: onActiveJobTap);
   }
 }
 
-class _DashboardView extends StatelessWidget {
-  const _DashboardView();
+class _DashboardView extends StatefulWidget {
+  final VoidCallback? onActiveJobTap;
+
+  const _DashboardView({this.onActiveJobTap});
+
+  @override
+  State<_DashboardView> createState() => _DashboardViewState();
+}
+
+class _DashboardViewState extends State<_DashboardView> {
+  final GlobalKey _availableJobsSectionKey = GlobalKey();
+
+  void _scrollToAvailableJobs() {
+    final sectionContext = _availableJobsSectionKey.currentContext;
+    if (sectionContext == null) return;
+    Scrollable.ensureVisible(
+      sectionContext,
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeInOut,
+      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -83,7 +105,7 @@ class _DashboardView extends StatelessWidget {
   }
 
   Widget _buildLoaded(BuildContext context, DashboardResponse dashboardData) {
-    final statsItems = _buildStatsItems(dashboardData.stats);
+    final statsItems = _buildStatsItems(dashboardData);
 
     return SwipeRefreshWrapper(
       onRefresh: () => _onRefresh(context),
@@ -96,17 +118,6 @@ class _DashboardView extends StatelessWidget {
             _buildHeader(context),
             const SizedBox(height: 20),
 
-            // Available Jobs Slider
-            if (dashboardData.availableJobs.isNotEmpty) ...[
-              Text(AppStrings.availableJobs, style: context.textTheme.titleMedium?.copyWith(fontWeight: .bold)),
-              const SizedBox(height: 12),
-              ScheduleSlider(
-                schedules: dashboardData.availableJobs,
-                onScheduleTap: (schedule) => _onScheduleTap(context, schedule),
-              ),
-              const SizedBox(height: 24),
-            ],
-
             // Stats Grid
             GridView.builder(
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -118,7 +129,11 @@ class _DashboardView extends StatelessWidget {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: statsItems.length,
-              itemBuilder: (context, index) => StatCard(value: statsItems[index].value, label: statsItems[index].label),
+              itemBuilder: (context, index) => StatCard(
+                value: statsItems[index].value,
+                label: statsItems[index].label,
+                onTap: statsItems[index].onTap,
+              ),
             ),
             const SizedBox(height: 24),
 
@@ -159,7 +174,28 @@ class _DashboardView extends StatelessWidget {
                 jobs: dashboardData.upcomingSchedules,
                 onJobTap: (job) => _onScheduleTap(context, job),
               ),
+              const SizedBox(height: 16),
             ],
+
+            // Available Jobs (kept last so the "Available Job" card can scroll down to it)
+            Column(
+              key: _availableJobsSectionKey,
+              crossAxisAlignment: .start,
+              children: [
+                Text(AppStrings.availableJobs, style: context.textTheme.titleMedium?.copyWith(fontWeight: .bold)),
+                const SizedBox(height: 12),
+                if (dashboardData.availableJobs.isNotEmpty)
+                  ScheduleSlider(
+                    schedules: dashboardData.availableJobs,
+                    onScheduleTap: (schedule) => _onScheduleTap(context, schedule),
+                  )
+                else
+                  Text(
+                    AppStrings.noAvailableJobs,
+                    style: context.textTheme.bodyMedium?.copyWith(color: context.colorScheme.onSurfaceVariant),
+                  ),
+              ],
+            ),
           ],
         ),
       ),
@@ -213,14 +249,18 @@ class _DashboardView extends StatelessWidget {
     );
   }
 
-  List<StatsGridItem> _buildStatsItems(Stats stats) {
+  List<StatsGridItem> _buildStatsItems(DashboardResponse dashboardData) {
     return [
-      StatsGridItem(value: '${stats.totalJobs}', label: AppStrings.totalJob),
-      StatsGridItem(value: '${stats.activeJobs}', label: AppStrings.activeJob),
-      StatsGridItem(value: '${stats.cancelledJobs}', label: AppStrings.cancelJob),
-      StatsGridItem(value: '${stats.completedJobs}', label: AppStrings.completeJob),
-      StatsGridItem(value: '${stats.totalClients}', label: AppStrings.totalClient),
-      StatsGridItem(value: '${stats.missedTimesheets}', label: AppStrings.missedTimeSheets),
+      StatsGridItem(
+        value: '${dashboardData.stats.activeJobs}',
+        label: AppStrings.activeJob,
+        onTap: widget.onActiveJobTap,
+      ),
+      StatsGridItem(
+        value: '${dashboardData.availableJobs.length}',
+        label: AppStrings.availableJob,
+        onTap: _scrollToAvailableJobs,
+      ),
     ];
   }
 }
@@ -228,6 +268,7 @@ class _DashboardView extends StatelessWidget {
 class StatsGridItem {
   final String value;
   final String label;
+  final VoidCallback? onTap;
 
-  const StatsGridItem({required this.value, required this.label});
+  const StatsGridItem({required this.value, required this.label, this.onTap});
 }

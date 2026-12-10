@@ -16,6 +16,9 @@ abstract class OfflineScheduleQueueDataSource {
   Future<void> remove(int objectId);
 
   Future<bool> get hasPending;
+
+  /// Drops every pending action in `offline_db`. Used on sign-out so queued actions never sync under another account.
+  Future<void> clearAll();
 }
 
 class OfflineScheduleQueueDataSourceImpl implements OfflineScheduleQueueDataSource {
@@ -77,5 +80,10 @@ class OfflineScheduleQueueDataSourceImpl implements OfflineScheduleQueueDataSour
   @override
   Future<bool> get hasPending async {
     return _stores.offlineStore.box<PendingScheduleSyncEntity>().count() > 0;
+  }
+
+  @override
+  Future<void> clearAll() async {
+    _stores.offlineStore.box<PendingScheduleSyncEntity>().removeAll();
   }
 }

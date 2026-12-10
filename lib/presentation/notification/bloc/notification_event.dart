@@ -23,3 +23,7 @@ class NotificationReadEvent extends NotificationEvent {
   @override
   List<Object?> get props => [notificationId];
 }
+
+class NotificationMarkAllAsReadEvent extends NotificationEvent {
+  const NotificationMarkAllAsReadEvent();
+}

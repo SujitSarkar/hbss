@@ -47,4 +47,19 @@ class NotificationRepositoryImpl implements NotificationRepository {
       return ErrorResult(ApiError(errorCode: 0, errorMessage: e.toString()));
     }
   }
+
+  @override
+  Future<Result<AppError, String?>> markAllAsRead() async {
+    if (!await _networkChecker.hasConnection) {
+      return const ErrorResult(NetworkError());
+    }
+    try {
+      final message = await _remoteDataSource.markAllAsRead();
+      return SuccessResult(message);
+    } on ApiException catch (e) {
+      return ErrorResult(ApiError(errorCode: e.statusCode, errorMessage: e.message));
+    } catch (e) {
+      return ErrorResult(ApiError(errorCode: 0, errorMessage: e.toString()));
+    }
+  }
 }

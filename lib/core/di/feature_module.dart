@@ -54,6 +54,7 @@ import 'package:maori_health/domain/client/usecases/get_clients_usecase.dart';
 import 'package:maori_health/domain/notification/repositories/notification_repository.dart';
 import 'package:maori_health/domain/notification/usecases/get_notification_by_id_usecase.dart';
 import 'package:maori_health/domain/notification/usecases/get_notifications_usecase.dart';
+import 'package:maori_health/domain/notification/usecases/mark_all_notifications_as_read_usecase.dart';
 import 'package:maori_health/domain/employee/repositories/employee_repository.dart';
 import 'package:maori_health/domain/employee/usecases/get_employees_usecase.dart';
 import 'package:maori_health/domain/lookup_enums/repositories/lookup_enums_repository.dart';
@@ -115,6 +116,8 @@ void registerFeatureModule(GetIt getIt) {
       () => AuthRepositoryImpl(
         remoteDataSource: getIt<AuthRemoteDataSource>(),
         localDataSource: getIt<AuthLocalDataSource>(),
+        localStorage: getIt<LocalStorageDataSource>(),
+        offlineQueue: getIt<OfflineScheduleQueueDataSource>(),
         networkChecker: getIt<NetworkChecker>(),
       ),
     )
@@ -227,10 +230,14 @@ void registerFeatureModule(GetIt getIt) {
     ..registerLazySingleton<GetNotificationByIdUsecase>(
       () => GetNotificationByIdUsecase(repository: getIt<NotificationRepository>()),
     )
+    ..registerLazySingleton<MarkAllNotificationsAsReadUsecase>(
+      () => MarkAllNotificationsAsReadUsecase(repository: getIt<NotificationRepository>()),
+    )
     ..registerFactory<NotificationBloc>(
       () => NotificationBloc(
         getNotificationsUsecase: getIt<GetNotificationsUsecase>(),
         getNotificationByIdUsecase: getIt<GetNotificationByIdUsecase>(),
+        markAllNotificationsAsReadUsecase: getIt<MarkAllNotificationsAsReadUsecase>(),
       ),
     );
 

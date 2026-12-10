@@ -11,6 +11,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     : _getDashboardUsecase = getDashboardUsecase,
       super(const DashboardInitialState()) {
     on<DashboardLoadEvent>(_onLoadDashboardEvent);
+    on<DashboardResetEvent>((_, emit) => emit(const DashboardInitialState()));
   }
 
   Future<void> _onLoadDashboardEvent(DashboardLoadEvent event, Emitter<DashboardState> emit) async {

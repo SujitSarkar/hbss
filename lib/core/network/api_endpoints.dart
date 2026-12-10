@@ -18,6 +18,7 @@ abstract class ApiEndpoints {
   // Notifications
   static const String notifications = 'notifications';
   static String readNotification(String id) => 'notifications/$id';
+  static const String markAllNotificationsAsRead = 'notifications/mark-all-as-read';
 
   // Dashboard
   static const String dashboard = 'dashboard';

@@ -32,7 +32,7 @@ class App extends StatelessWidget {
         BlocProvider(create: (_) => getIt<ClientBloc>()),
         BlocProvider(create: (_) => getIt<EmployeeBloc>()),
         BlocProvider(create: (_) => getIt<NotificationBloc>()),
-        BlocProvider(create: (_) => getIt<DashboardBloc>()..add(const DashboardLoadEvent())),
+        BlocProvider(create: (_) => getIt<DashboardBloc>()),
         BlocProvider(create: (_) => getIt<ScheduleBloc>()),
         BlocProvider<OfflineSyncBloc>(create: (_) => getIt<OfflineSyncBloc>()..add(const OfflineSyncStarted())),
       ],

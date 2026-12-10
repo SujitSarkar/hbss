@@ -31,9 +31,12 @@ class _NotificationPageState extends State<NotificationPage> {
   @override
   Widget build(BuildContext context) {
     return BlocListener<NotificationBloc, NotificationState>(
+      listenWhen: (prev, curr) => curr is NotificationErrorState || curr is NotificationMarkAllAsReadResultState,
       listener: (context, state) {
         if (state is NotificationErrorState) {
           context.showSnackBar(state.errorMessage);
+        } else if (state is NotificationMarkAllAsReadResultState) {
+          context.showSnackBar(state.message, isError: state.isError);
         }
       },
       child: Scaffold(
@@ -43,7 +46,17 @@ class _NotificationPageState extends State<NotificationPage> {
             child: Column(
               crossAxisAlignment: .start,
               children: [
-                Text(AppStrings.notification, style: context.textTheme.headlineMedium?.copyWith(fontWeight: .bold)),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        AppStrings.notification,
+                        style: context.textTheme.headlineMedium?.copyWith(fontWeight: .bold),
+                      ),
+                    ),
+                    const _MarkAllAsReadButton(),
+                  ],
+                ),
                 const SizedBox(height: 12),
                 Expanded(
                   child: BlocBuilder<NotificationBloc, NotificationState>(
@@ -113,6 +126,33 @@ class _NotificationPageState extends State<NotificationPage> {
           },
         ),
       ),
+    );
+  }
+}
+
+class _MarkAllAsReadButton extends StatelessWidget {
+  const _MarkAllAsReadButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<NotificationBloc, NotificationState>(
+      buildWhen: (prev, curr) => curr is! NotificationMarkAllAsReadResultState,
+      builder: (context, state) {
+        if (state is! NotificationLoadedState || state.unreadCount <= 0) return const SizedBox.shrink();
+
+        if (state.isMarkingAllAsRead) {
+          return const Padding(
+            padding: .symmetric(horizontal: 12),
+            child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+          );
+        }
+
+        return TextButton.icon(
+          onPressed: () => context.read<NotificationBloc>().add(const NotificationMarkAllAsReadEvent()),
+          icon: const Icon(Icons.done_all, size: 18),
+          label: Text(AppStrings.markAllAsRead),
+        );
+      },
     );
   }
 }

@@ -21,6 +21,18 @@ class Notification extends Equatable {
 
   bool get isRead => readAt != null;
 
+  Notification copyWith({String? readAt}) {
+    return Notification(
+      id: id,
+      type: type,
+      notifiableType: notifiableType,
+      notifiableId: notifiableId,
+      readAt: readAt ?? this.readAt,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+    );
+  }
+
   @override
   List<Object?> get props => [id, type, notifiableType, notifiableId, readAt, createdAt, updatedAt];
 }

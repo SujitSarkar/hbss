@@ -11,6 +11,7 @@ import 'package:maori_health/data/notification/models/paginated_notification_res
 abstract class NotificationRemoteDataSource {
   Future<PaginatedNotificationResponse> getNotifications({int page = 1});
   Future<NotificationResponseModel> readNotification(String notificationId);
+  Future<String?> markAllAsRead();
 }
 
 class NotificationRemoteDataSourceImpl implements NotificationRemoteDataSource {
@@ -65,6 +66,27 @@ class NotificationRemoteDataSourceImpl implements NotificationRemoteDataSource {
       throw ApiException(
         statusCode: e.response?.statusCode,
         message: message ?? e.message ?? 'Failed to retrieve notification',
+      );
+    }
+  }
+
+  @override
+  Future<String?> markAllAsRead() async {
+    try {
+      final response = await _client.post(ApiEndpoints.markAllNotificationsAsRead);
+      final body = response.data as Map<String, dynamic>;
+      if (body['success'] != true) {
+        throw ApiException(
+          statusCode: response.statusCode,
+          message: body['message']?.toString() ?? 'Failed to mark notifications as read',
+        );
+      }
+      return body['message']?.toString();
+    } on DioException catch (e) {
+      final message = (e.response?.data is Map) ? (e.response!.data as Map)['message']?.toString() : null;
+      throw ApiException(
+        statusCode: e.response?.statusCode,
+        message: message ?? e.message ?? 'Failed to mark notifications as read',
       );
     }
   }

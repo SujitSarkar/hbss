@@ -7,4 +7,5 @@ import 'package:maori_health/domain/notification/entities/notification_response.
 abstract class NotificationRepository {
   Future<Result<AppError, PaginatedNotificationResponse>> getNotifications({int page = 1});
   Future<Result<AppError, NotificationResponse>> getNotification(String notificationId);
+  Future<Result<AppError, String?>> markAllAsRead();
 }

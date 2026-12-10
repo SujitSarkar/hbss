@@ -5,6 +5,8 @@ import 'package:maori_health/core/result/result.dart';
 
 import 'package:maori_health/data/auth/datasources/auth_local_data_source.dart';
 import 'package:maori_health/data/auth/datasources/auth_remote_data_source.dart';
+import 'package:maori_health/data/local_storage/local_storage_data_source.dart';
+import 'package:maori_health/data/offline_sync/offline_schedule_queue_data_source.dart';
 
 import 'package:maori_health/domain/auth/entities/forgot_pass_response.dart';
 import 'package:maori_health/domain/auth/entities/login_response.dart';
@@ -16,15 +18,29 @@ import 'package:maori_health/domain/auth/repositories/auth_repository.dart';
 class AuthRepositoryImpl implements AuthRepository {
   final AuthRemoteDataSource _remoteDataSource;
   final AuthLocalDataSource _localDataSource;
+  final LocalStorageDataSource _localStorage;
+  final OfflineScheduleQueueDataSource _offlineQueue;
   final NetworkChecker _networkChecker;
 
   AuthRepositoryImpl({
     required AuthRemoteDataSource remoteDataSource,
     required AuthLocalDataSource localDataSource,
+    required LocalStorageDataSource localStorage,
+    required OfflineScheduleQueueDataSource offlineQueue,
     required NetworkChecker networkChecker,
   }) : _remoteDataSource = remoteDataSource,
        _localDataSource = localDataSource,
+       _localStorage = localStorage,
+       _offlineQueue = offlineQueue,
        _networkChecker = networkChecker;
+
+  /// Clears tokens, cached user data and both ObjectBox stores so the next
+  /// account never sees the previous account's dashboard/schedules.
+  Future<void> _clearSessionData() async {
+    await _localDataSource.clearAll();
+    await _localStorage.clearAll();
+    await _offlineQueue.clearAll();
+  }
 
   @override
   Future<Result<AppError, LoginResponse>> login({required String email, required String password}) async {
@@ -61,7 +77,7 @@ class AuthRepositoryImpl implements AuthRepository {
     try {
       final isValid = await _localDataSource.isTokenValid();
       if (!isValid) {
-        await _localDataSource.clearAll();
+        await _clearSessionData();
         return const ErrorResult(CacheError(errorMessage: 'Session expired!'));
       }
 
@@ -135,7 +151,7 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<bool> logout() async {
     final success = await _remoteDataSource.logout();
     if (success) {
-      await _localDataSource.clearAll();
+      await _clearSessionData();
     }
     return success;
   }

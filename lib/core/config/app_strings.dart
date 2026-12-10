@@ -54,6 +54,12 @@ abstract class AppStrings {
   static const String completeJob = 'Complete job';
   static const String totalClient = 'Total Client';
   static const String missedTimeSheets = 'Missed\nTimesheets';
+  static const String availableJob = 'Available Job';
+  static const String noAvailableJobs = 'No available jobs right now';
+
+  // Notification
+  static const String markAllAsRead = 'Mark all as read';
+  static const String allNotificationsMarkedAsRead = 'All notifications marked as read';
 
   // Profile
   static const String statusLabel = 'Status';

@@ -45,6 +45,6 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
   @override
   Future<void> clearAll() async {
     await _secureStorage.clearTokens();
-    await _cache.removeUserData();
+    await _cache.clearUserScopedData();
   }
 }
