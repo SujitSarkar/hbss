@@ -16,7 +16,10 @@ import 'package:maori_health/presentation/shared/widgets/pagination_wrapper.dart
 import 'package:maori_health/presentation/shared/widgets/swipe_refresh_wrapper.dart';
 
 class NotificationPage extends StatefulWidget {
-  const NotificationPage({super.key});
+  const NotificationPage({super.key, this.onOpenSchedule});
+
+  /// Called when a notification without a job schedule is tapped, to show the Schedule tab.
+  final VoidCallback? onOpenSchedule;
 
   @override
   State<NotificationPage> createState() => _NotificationPageState();
@@ -116,11 +119,14 @@ class _NotificationPageState extends State<NotificationPage> {
                 if (!item.isRead) {
                   context.read<NotificationBloc>().add(NotificationReadEvent(item.id));
                 }
-                if (item.data.jobScheduleId != null) {
+                final scheduleId = item.data.jobScheduleId;
+                if (scheduleId != null) {
                   context.pushNamed(
                     RouteNames.scheduleDetails,
-                    extra: {'fromScreenName': 'notification', 'scheduleId': item.data.jobScheduleId},
+                    extra: {'fromScreenName': 'notification', 'scheduleId': scheduleId},
                   );
+                } else {
+                  widget.onOpenSchedule?.call();
                 }
               },
             );

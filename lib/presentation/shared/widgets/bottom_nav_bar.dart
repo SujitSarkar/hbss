@@ -39,7 +39,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
   late final List<Widget> _pages = <Widget>[
     DashboardPage(onActiveJobTap: () => _onTabTapped(_scheduleTabIndex)),
     const SchedulePage(),
-    const NotificationPage(),
+    NotificationPage(onOpenSchedule: () => _onTabTapped(_scheduleTabIndex)),
     const SettingsPage(),
   ];
 
