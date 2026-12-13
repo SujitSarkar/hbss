@@ -120,7 +120,7 @@ class _NotificationPageState extends State<NotificationPage> {
                   context.read<NotificationBloc>().add(NotificationReadEvent(item.id));
                 }
                 final scheduleId = item.data.jobScheduleId;
-                if (scheduleId != null) {
+                if (scheduleId != null && scheduleId != 0) {
                   context.pushNamed(
                     RouteNames.scheduleDetails,
                     extra: {'fromScreenName': 'notification', 'scheduleId': scheduleId},
