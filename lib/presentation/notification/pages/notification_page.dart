@@ -9,6 +9,7 @@ import 'package:maori_health/core/utils/extensions.dart';
 import 'package:maori_health/presentation/notification/bloc/bloc.dart';
 import 'package:maori_health/presentation/notification/widgets/notification_shimmer.dart';
 import 'package:maori_health/presentation/notification/widgets/notification_tile.dart';
+import 'package:maori_health/presentation/shared/widgets/confirmation_dialog.dart';
 import 'package:maori_health/presentation/shared/widgets/error_view_widget.dart';
 import 'package:maori_health/presentation/shared/widgets/no_data_found_widget.dart';
 import 'package:maori_health/presentation/shared/widgets/pagination_wrapper.dart';
@@ -148,11 +149,24 @@ class _MarkAllAsReadButton extends StatelessWidget {
         }
 
         return TextButton.icon(
-          onPressed: () => context.read<NotificationBloc>().add(const NotificationMarkAllAsReadEvent()),
+          onPressed: () => _onMarkAllAsRead(context),
           icon: const Icon(Icons.done_all, size: 18),
           label: Text(AppStrings.markAllAsRead),
         );
       },
     );
+  }
+
+  Future<void> _onMarkAllAsRead(BuildContext context) async {
+    final confirmed = await showConfirmationDialog(
+      context,
+      title: AppStrings.markAllAsRead,
+      message: AppStrings.areYouSureYouWantToMarkAllAsRead,
+      confirmText: AppStrings.yes,
+      cancelText: AppStrings.no,
+    );
+    if (confirmed && context.mounted) {
+      context.read<NotificationBloc>().add(const NotificationMarkAllAsReadEvent());
+    }
   }
 }

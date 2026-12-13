@@ -60,6 +60,7 @@ abstract class AppStrings {
   // Notification
   static const String markAllAsRead = 'Mark all as read';
   static const String allNotificationsMarkedAsRead = 'All notifications marked as read';
+  static const String areYouSureYouWantToMarkAllAsRead = 'Are you sure you want to mark all notifications as read?';
 
   // Profile
   static const String statusLabel = 'Status';
